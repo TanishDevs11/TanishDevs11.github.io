@@ -1,0 +1,6 @@
+---
+interface Props { text: string }
+const { text } = Astro.props;
+// An audit is the one status that is also a result that failed.
+---
+<span class:list={['status', { fails: text === 'Audited' }]}>{text}</span>

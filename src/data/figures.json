@@ -1,0 +1,50 @@
+{
+  "sepiq-domains": {
+    "src": "/figures/sepiq-domains.webp",
+    "width": 1122,
+    "height": 1462,
+    "source": "SEPIQ-2026-VHH-Epitope-Prediction/reports/figures/her2_domain_schematic.png"
+  },
+  "sepiq-docking": {
+    "src": "/figures/sepiq-docking.webp",
+    "width": 1200,
+    "height": 589,
+    "source": "SEPIQ-2026-VHH-Epitope-Prediction/reports/phase7/figures/docking_structural_render.png"
+  },
+  "rt-null": {
+    "src": "/figures/rt-null.webp",
+    "width": 1200,
+    "height": 500,
+    "source": "RT-plm-benchmark/bench/figures/search_null_capacity.png"
+  },
+  "hnsc-pca-before": {
+    "src": "/figures/hnsc-pca-before.webp",
+    "width": 1119,
+    "height": 839,
+    "source": "HNSC-RNAseq-Internship/figures/report_figures/fig1_pca_before_batch_correction.jpg"
+  },
+  "hnsc-pca-after": {
+    "src": "/figures/hnsc-pca-after.webp",
+    "width": 1119,
+    "height": 839,
+    "source": "HNSC-RNAseq-Internship/figures/report_figures/fig2_pca_after_combatseq_pc1_pc2.jpg"
+  },
+  "hnsc-volcano": {
+    "src": "/figures/hnsc-volcano.webp",
+    "width": 1119,
+    "height": 871,
+    "source": "HNSC-RNAseq-Internship/figures/report_figures/fig5_volcano_plot_tumor_vs_normal.jpg"
+  },
+  "hnsc-heatmap": {
+    "src": "/figures/hnsc-heatmap.webp",
+    "width": 879,
+    "height": 1231,
+    "source": "HNSC-RNAseq-Internship/figures/report_figures/fig6_heatmap_top100_degs.jpg"
+  },
+  "hnsc-reactome": {
+    "src": "/figures/hnsc-reactome.webp",
+    "width": 1119,
+    "height": 916,
+    "source": "HNSC-RNAseq-Internship/figures/report_figures/fig7_reactome_pathway_enrichment.jpg"
+  }
+}

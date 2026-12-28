@@ -1,0 +1,68 @@
+---
+import '../styles/global.css';
+import hanken from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import newsreader from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
+import Link from '../components/Link.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Palette from '../components/Palette.astro';
+import { site } from '../data/site';
+import { GROUND } from '../data/theme';
+
+interface Props { title?: string; description?: string; noindex?: boolean }
+const { title = site.title, description = site.description, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const image = new URL('/og.png', site.url).href;
+---
+<!doctype html>
+<html lang="en" data-theme="green">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={hanken} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={newsreader} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content={GROUND.green} data-black={GROUND.black} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="HER2 bound by trastuzumab, with the contact residues in green." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        // Anything else that was saved before falls back to green.
+        const black = saved === 'black';
+        root.dataset.theme = black ? 'black' : 'green';
+        root.classList.add('js');
+        if (black) {
+          const bar = document.querySelector('meta[name="theme-color"]');
+          bar.content = bar.dataset.black;
+          document.querySelector('link[rel="icon"]').href = '/favicon-black.svg';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <Link class="skip" href="#main">Skip to content</Link>
+    <Nav />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer />
+    <Palette />
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+---
+import { person } from '../data/collaborators';
+import type { Project } from '../data/types';
+import Link from './Link.astro';
+interface Props { project: Project }
+const list = (Astro.props.project.collaborators ?? []).map((c) => person(c.person));
+---
+{list.length > 0 && <p class="with small">with {list.map((p, i) => <>{i > 0 && ', '}<Link href={p.github}>{p.name}<span class="sr"> on GitHub</span></Link></>)}</p>}

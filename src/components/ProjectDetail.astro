@@ -1,0 +1,49 @@
+---
+import figures from '../data/figures.json';
+import type { Project } from '../data/types';
+import Link from './Link.astro';
+import Metrics from './Metrics.astro';
+import Status from './Status.astro';
+import Tags from './Tags.astro';
+import With from './With.astro';
+interface Props { project: Project }
+const { project: p } = Astro.props;
+---
+<article class="detail" data-detail data-area={p.area}>
+  <header>
+    <p class="mono meta"><span class="cat">{p.area}</span><span>{p.date}</span><Status text={p.status} /></p>
+    <h1 id="detail-title" tabindex="-1"><span>{p.name}</span> <span class="serif">{p.title}</span></h1>
+    {p.context && <p class="muted">{p.context}</p>}
+    <With project={p} />
+  </header>
+  {p.metrics.length > 0 && <Metrics metrics={p.metrics} />}
+  <section class="full"><h2>The question</h2><p class="lead">{p.question}</p></section>
+  <section><h2>What I did</h2><ul>{p.did.map((t) => <li>{t}</li>)}</ul></section>
+  <section><h2>What I found</h2><ul>{p.found.map((t) => <li>{t}</li>)}</ul></section>
+  <section><h2>What did not work</h2><ul>{p.failed.map((t) => <li>{t}</li>)}</ul></section>
+  {p.figures.length > 0 && (
+    <section class="figs full">
+      <h2>Figures</h2>
+      <div>
+        {p.figures.map((f) => {
+          const img = figures[f.id];
+          return (
+            <figure class:list={{ tall: img.height > img.width }}>
+              <Link class="plot" href={img.src} icon={false} aria-label={`Open full size: ${f.caption}`}><img src={img.src} width={img.width} height={img.height} alt={f.alt} loading="lazy" decoding="async" /></Link>
+              <figcaption>{f.caption}</figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  )}
+  <section class="half"><h2>Tech</h2><Tags items={p.tech} label="Tech" /></section>
+  <section class="half">
+    <h2>Links</h2>
+    <ul class="link-list">
+      {p.repo && <li><Link href={p.repo}>Source on GitHub</Link></li>}
+      {p.links.map((l) => <li><Link href={l.href}>{l.label}</Link></li>)}
+      {!p.repo && <li class="muted">The repo is private.</li>}
+    </ul>
+  </section>
+</article>

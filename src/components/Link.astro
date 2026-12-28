@@ -1,0 +1,22 @@
+---
+/**
+ * The only component that writes an <a>. A link that leads to another page opens in a new tab,
+ * with an icon and a hidden note. Links within the page, mailto: and `home` stay in this tab.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  /** The link back to the main page. */
+  home?: boolean;
+  /** Leave out the arrow where the link is a picture. The hidden note stays. */
+  icon?: boolean;
+}
+const { href, home = false, icon = true, 'aria-label': label, ...rest } = Astro.props;
+const [path, hash] = href.split('#');
+const samePage = hash !== undefined && (path === '' || path === Astro.url.pathname);
+const stays = home || samePage || href.startsWith('mailto:');
+---
+{stays
+  ? <a href={samePage ? `#${hash}` : href} aria-label={label} {...rest}><slot /></a>
+  : <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label && `${label} (opens in a new tab)`} {...rest}><slot />{icon && <Icon name="out" />}{!label && <span class="sr"> (opens in a new tab)</span>}</a>}

@@ -1,0 +1,49 @@
+{
+  "name": "tanishdevs11.github.io",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "node scripts/build-people.mjs && astro check && astro build",
+    "preview": "astro preview",
+    "structure": "node scripts/build-structure.mjs",
+    "figures": "node scripts/build-figures.mjs",
+    "volcano": "node scripts/build-volcano.mjs",
+    "people": "node scripts/build-people.mjs --refresh",
+    "stills": "node scripts/build-stills.mjs",
+    "test:shots": "node scripts/checks/shots.mjs",
+    "test:keys": "node scripts/checks/keyboard.mjs",
+    "test:links": "node scripts/checks/links.mjs",
+    "test:layout": "node scripts/checks/layout.mjs",
+    "test:targets": "node scripts/checks/targets.mjs",
+    "test:interact": "node scripts/checks/interact.mjs",
+    "test:colours": "node scripts/checks/colours.mjs",
+    "test:contrast": "node scripts/checks/contrast.mjs",
+    "test:leftovers": "node scripts/checks/leftovers.mjs",
+    "test:output": "node scripts/checks/output.mjs",
+    "test:lighthouse": "node scripts/checks/lighthouse.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "@fontsource-variable/newsreader": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "astro": "^7.5.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.9.1",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  }
+}

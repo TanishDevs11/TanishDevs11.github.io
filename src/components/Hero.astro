@@ -1,0 +1,45 @@
+---
+import { resume } from '../data/resume';
+import { site } from '../data/site';
+import Link from './Link.astro';
+import ResidueList from './ResidueList.astro';
+---
+<section class="hero" id="top">
+  <div class="hero-text">
+    <p class="open">Open to research internships in computational biology</p>
+    <h1>{site.name}</h1>
+    <p class="role mono">Computational biology and machine learning</p>
+    <p class="work">
+      I work on protein language models, antibody epitopes, cancer RNA-seq and drug repurposing. Final-year B.Sc.
+      Biotechnology student in Puducherry, India.
+    </p>
+    <p class="line serif">I build models for biology, <span>then try to break them.</span></p>
+    <div class="actions">
+      <Link class="btn solid" href="/#projects">See the projects</Link>
+      <Link class="btn" href="/#experience">Experience</Link>
+      {resume && <Link class="btn" href={resume}>Résumé</Link>}
+    </div>
+  </div>
+  <figure class="hero-fig">
+    <div class="stage" id="stage" data-label="3D structure of HER2 with the antibody trastuzumab bound at one end. The 19 HER2 residues it touches are marked in green.">
+      <img class="still" id="still" src="/hero-green.webp" data-green="/hero-green.webp" data-black="/hero-black.webp" width="1200" height="1200" alt="Structure of HER2 with the antibody trastuzumab bound at one end. The 19 HER2 residues it touches are marked in green." loading="lazy" decoding="async" />
+    </div>
+    <figcaption>
+      <ul class="chains" aria-label="Colour key"><li class="her2">HER2</li><li class="heavy">antibody heavy chain</li><li class="pale">antibody light chain</li><li class="touched">contact residues</li></ul>
+      <div>
+      <p class="mono">HER2 bound by trastuzumab. Green: the 19 residues it touches. PDB 1N8Z.</p>
+      <div class="fig-tools">
+        <ResidueList id="hero-list" />
+        <details class="what">
+          <summary>What am I looking at?</summary>
+          <p>
+            HER2, a receptor on the cell surface, held by the antibody trastuzumab. The green dots are the 19 HER2 residues the
+            antibody touches: its binding site, or epitope. They are not HER2’s catalytic site. That one (Asp845, full-length
+            numbering) is in the kinase domain inside the cell, which is not part of this crystal structure.
+          </p>
+        </details>
+      </div>
+      </div>
+    </figcaption>
+  </figure>
+</section>

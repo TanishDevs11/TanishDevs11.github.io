@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import { projects } from '../data/projects';
+import { links, profileLinks, sections } from '../data/site';
+import { resume } from '../data/resume';
+const home = Astro.url.pathname === '/';
+const groups = [
+  { name: 'Go to', items: home ? [{ label: 'Top of page', href: '#top' }, ...sections.map((s) => ({ label: s.label, href: `#${s.id}` }))] : [{ label: 'Home', href: '/' }] },
+  { name: 'Projects', items: projects.map((p) => ({ label: `${p.name}: ${p.title}`, href: `/projects/${p.slug}/`, tab: true })) },
+  { name: 'Links', items: [...(resume ? [{ label: 'Résumé (PDF)', href: resume }] : []), ...profileLinks, { label: 'ResearchDen: Research Intern', href: links.researchden }].map((l) => ({ ...l, tab: true })) },
+  { name: 'Actions', items: [{ label: 'Copy email address', action: 'copy' }, { label: 'Switch theme', action: 'theme' }] },
+] as { name: string; items: { label: string; href?: string; tab?: boolean; action?: string }[] }[];
+let n = 0;
+---
+<dialog class="palette" id="palette" aria-label="Command palette">
+  <div class="palette-head">
+    <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" aria-label="Search sections, projects and actions" placeholder="Jump to a section or project" autocomplete="off" spellcheck="false" />
+    <button type="button" class="text-btn" data-close>Close</button>
+  </div>
+  <div id="palette-list" role="listbox" aria-label="Results">
+    {groups.map((g) => (
+      <div role="group" aria-label={g.name} class="palette-group">
+        <p aria-hidden="true">{g.name}</p>
+        {g.items.map((i) => (
+          <div role="option" id={`opt-${n++}`} aria-selected="false" data-href={i.href} data-tab={i.tab ? '' : undefined} data-label={i.label} data-action={i.action}>{i.label}{i.tab && <><Icon name="out" /><span class="sr"> (opens in a new tab)</span></>}</div>
+        ))}
+      </div>
+    ))}
+    <p class="palette-empty" hidden>Nothing matches. Try a project name or “theme”.</p>
+  </div>
+</dialog>

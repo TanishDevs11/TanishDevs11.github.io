@@ -1,0 +1,27 @@
+---
+import { collaborators } from '../data/collaborators';
+import Link from './Link.astro';
+---
+<section class="wrap collaborators" id="collaborators" aria-labelledby="collaborators-h">
+  <h2 id="collaborators-h">Collaborators</h2>
+  <ul class="people">
+    {collaborators.map((c) => (
+      <li>
+        {c.photo
+          ? <img class="face" src={c.photo} width="192" height="192" alt="" loading="lazy" decoding="async" />
+          : <span class="face" aria-hidden="true">{c.initials}</span>}
+        <div class="who">
+          <h3>{c.name}</h3>
+          <Link href={c.github} aria-label={`${c.name} on GitHub`}>GitHub</Link>
+          <p class="mono"><strong class="count">{c.projects.length}</strong> {c.projects.length === 1 ? 'project' : 'projects'}</p>
+        </div>
+        <div class="shared">
+          <ul>
+            {c.projects.map((p) => <li><Link href={`/projects/${p.slug}/`}>{p.name}</Link><span>{p.did}</span></li>)}
+          </ul>
+          {c.note && <p class="muted small">{c.note}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

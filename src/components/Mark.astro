@@ -1,0 +1,6 @@
+---
+import type { Verdict } from '../data/types';
+interface Props { kind: Verdict }
+const { kind } = Astro.props;
+---
+<svg class={`mark ${kind}`} viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">{kind === 'holds' ? <circle cx="6" cy="6" r="5" /> : <path d="M6 1 11 6 6 11 1 6z" />}</svg>

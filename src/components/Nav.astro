@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+import Link from './Link.astro';
+import { links, site } from '../data/site';
+const home = Astro.url.pathname === '/';
+---
+<header class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    {home ? <Link class="brand" href="/#top">{site.name}</Link> : <Link class="brand" href="/" home>{site.name}</Link>}
+    <div class="nav-links">
+      {home ? (
+        <>
+          <Link href="/#projects">Projects</Link>
+          <Link href="/#collaborators">Collaborators</Link>
+          <Link href="/#lab">Lab</Link>
+          <Link href="/#experience">Experience</Link>
+          <Link href="/#contact">Contact</Link>
+        </>
+      ) : <Link href="/" home>Home</Link>}
+    </div>
+    <div class="nav-tools">
+      <button type="button" class="nav-btn key" data-open-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+        <span class="wide"><span data-mod>Ctrl</span> K</span><span class="narrow">Menu</span>
+      </button>
+      <button type="button" class="nav-btn" data-theme-toggle aria-label="Switch to black theme"><Icon name="theme" /><span class="to-black">Black</span><span class="to-green">Green</span></button>
+      <Link class="nav-btn github" href={links.github}>GitHub</Link>
+    </div>
+  </nav>
+</header>

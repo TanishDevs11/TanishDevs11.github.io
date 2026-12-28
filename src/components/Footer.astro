@@ -1,0 +1,14 @@
+---
+import Link from './Link.astro';
+import { profileLinks, sections, site } from '../data/site';
+const home = Astro.url.pathname === '/';
+---
+<footer class="footer wrap">
+  <p>{site.name}, Puducherry, India. Structure data from PDB 1N8Z.</p>
+  <nav aria-label="Footer">
+    <ul>
+      {home ? sections.map((s) => <li><Link href={`/#${s.id}`}>{s.label}</Link></li>) : <li><Link href="/" home>Home</Link></li>}
+      {profileLinks.map((l) => <li><Link href={l.href}>{l.label}</Link></li>)}
+    </ul>
+  </nav>
+</footer>

@@ -1,0 +1,50 @@
+---
+import { projects, smallerWork } from '../data/projects';
+import Link from './Link.astro';
+import Mark from './Mark.astro';
+import Metrics from './Metrics.astro';
+import Status from './Status.astro';
+import Tags from './Tags.astro';
+import With from './With.astro';
+const filters = ['All', 'Proteins', 'Disease', 'Other'];
+---
+<section class="wrap projects" id="projects" aria-labelledby="projects-h">
+  <div class="head">
+    <h2 id="projects-h">All projects</h2>
+    <p class="legend"><span class="holds"><Mark kind="holds" />a result that holds up</span><span class="fails"><Mark kind="fails" />one that leaked or failed its control</span></p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter projects">
+    {filters.map((f, i) => <button type="button" data-filter={f} aria-pressed={i === 0 ? 'true' : 'false'}>{f}<span class="mono" aria-hidden="true">{f === 'All' ? projects.length : projects.filter((p) => p.area === f).length}</span></button>)}
+    <span class="sr" role="status" id="filter-status"></span>
+  </div>
+  <ol class="rows">
+    {projects.map((p, i) => (
+      <li class="row" data-area={p.area}>
+        <span class="num mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <div class="row-main">
+          <p class="mono meta"><span class="cat">{p.area}</span><span>{p.date}</span><Status text={p.status} /></p>
+          <h3><Link href={`/projects/${p.slug}/`}>{p.name}</Link> <span>{p.title}</span></h3>
+          <p>{p.summary}</p>
+          {p.context && <p class="muted small">{p.context}</p>}
+          <With project={p} />
+          <Tags items={p.tags} label="Tags" />
+        </div>
+        <div class="row-side">
+          {p.metrics.length > 0 && <Metrics metrics={p.metrics} />}
+          <div class="row-actions">
+            <Link class="btn small" href={`/projects/${p.slug}/`} aria-label={`Details: ${p.name}`}>Details</Link>
+            {p.repo ? <Link class="btn small plain" href={p.repo} aria-label={`Source: ${p.name}`}>Source</Link> : <span class="muted small private">Private repo</span>}
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div class="smaller">
+    <h3>Smaller work</h3>
+    <ul>
+      {smallerWork.map((w) => (
+        <li><strong>{w.href ? <Link href={w.href}>{w.title}</Link> : w.title}</strong><span class="muted">{w.context}</span><span>{w.text}</span></li>
+      ))}
+    </ul>
+  </div>
+</section>

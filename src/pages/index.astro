@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Areas from '../components/Areas.astro';
+import Lab from '../components/Lab.astro';
+import Projects from '../components/Projects.astro';
+import Collaborators from '../components/Collaborators.astro';
+import Link from '../components/Link.astro';
+import Icon from '../components/Icon.astro';
+import { method, profileLinks, site, stack, timeline } from '../data/site';
+import { resume } from '../data/resume';
+---
+<Base>
+  <Hero />
+  <Areas />
+  <Lab />
+  <Projects />
+  <Collaborators />
+
+  <section class="wrap" id="method" aria-labelledby="method-h">
+    <h2 id="method-h">How I work</h2>
+    <ol class="steps">
+      {method.map((m, i) => <li><span class="mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{m.title}</h3><p>{m.text}</p></li>)}
+    </ol>
+  </section>
+
+  <section class="wrap" id="stack" aria-labelledby="stack-h">
+    <h2 id="stack-h">Tech stack</h2>
+    <div data-tabs class="stack">
+      <div class="tabs" role="tablist" aria-label="Tech stack">
+        {stack.map((s, i) => <button type="button" role="tab" id={`tab-${s.id}`} aria-controls={`panel-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s.label}</button>)}
+      </div>
+      {stack.map((s, i) => (
+        <div class="tabpanel" role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} data-active={i === 0 ? '' : undefined} tabindex="0">
+          <h3 class="nojs-only">{s.label}</h3>
+          <ul class="grid">{s.items.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap" id="experience" aria-labelledby="experience-h">
+    <h2 id="experience-h">Experience and education</h2>
+    <div class="timeline">
+      {timeline.map((g) => (
+        <div>
+          <h3>{g.heading}</h3>
+          <ol>
+            {g.entries.map((e) => <li><p class="mono">{e.date}</p><div><h4>{e.title}</h4><p class="place">{e.place}</p>{e.text && <p class="muted">{e.text}</p>}{e.links && <p class="entry-links">{e.links.map((l) => <Link href={l.href}>{l.label}</Link>)}</p>}</div></li>)}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {resume && (
+    <section class="wrap resume" id="resume" aria-labelledby="resume-h">
+      <div><h2 id="resume-h">Résumé</h2><p>One sheet. Drag it to tilt, click to open the PDF.</p></div>
+      <div class="sheet-space">
+        <Link class="sheet" id="sheet" href={resume} draggable="false" aria-label="Open the résumé PDF">
+          <strong>{site.name}</strong>
+          {timeline.map((g) => (
+            <span class="sheet-block"><b>{g.heading}</b>{g.entries.map((e) => <span><span>{e.title}</span><span>{e.date}</span></span>)}</span>
+          ))}
+          <span class="sheet-block"><b>Tools</b><span><span>{stack.slice(0, 3).flatMap((s) => s.items.slice(0, 4)).join(', ')}</span></span></span>
+        </Link>
+      </div>
+    </section>
+  )}
+
+  <section class="wrap contact" id="contact" aria-labelledby="contact-h">
+    <h2 id="contact-h">Working on something in this area? <span>Write to me.</span></h2>
+    <div class="actions">
+      <button type="button" class="btn solid js-only" data-copy-email={site.email}><Icon name="copy" />Copy email</button>
+      <Link class="btn" href={`mailto:${site.email}`}>{site.email}</Link>
+    </div>
+    <ul class="link-list">{profileLinks.map((l) => <li><Link href={l.href}>{l.label}</Link></li>)}</ul>
+  </section>
+</Base>

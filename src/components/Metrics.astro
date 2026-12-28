@@ -1,0 +1,17 @@
+---
+import Mark from './Mark.astro';
+import type { Metric } from '../data/types';
+interface Props { metrics: Metric[] }
+const { metrics } = Astro.props;
+---
+<dl class="metrics">
+  {metrics.map((m) => (
+    <div class:list={['metric', m.verdict?.kind]}>
+      <dt>{m.label}</dt>
+      <dd>
+        <span class="value">{m.value}</span>
+        {m.verdict && <span class="verdict"><Mark kind={m.verdict.kind} />{m.verdict.text}</span>}
+      </dd>
+    </div>
+  ))}
+</dl>

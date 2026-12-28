@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.astro/
+.cache/
+
+# Secrets and local settings
+.env
+.env.*
+.claude/
+
+# Test output
+screenshots/
+test-results/
+playwright-report/
+lighthouse-report*
+*.log
+
+.DS_Store
+Thumbs.db

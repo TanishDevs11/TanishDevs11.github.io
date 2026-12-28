@@ -1,0 +1,150 @@
+---
+import figures from '../data/figures.json';
+import { batchFigure, shuffleFigure, splitFigure } from '../data/lab';
+import Link from './Link.astro';
+import Mark from './Mark.astro';
+
+const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
+const [lo, hi] = shuffleFigure.range;
+const at = (n: number) => `${(((n - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+const tenths = Array.from({ length: 11 }, (_, i) => i / 10).filter((n) => n >= lo && n <= hi);
+const tabs = [
+  { id: 'split', label: 'The split is the result' },
+  { id: 'shuffle', label: 'Real labels or shuffled' },
+  { id: 'batch', label: 'Batch or biology' },
+];
+const before = figures['hnsc-pca-before'];
+const after = figures['hnsc-pca-after'];
+---
+<section class="wrap lab" id="lab" aria-labelledby="lab-h">
+  <div class="head">
+    <h2 id="lab-h">Inside the lab</h2>
+    <p>Three results that changed once I ran the control. The numbers come from the project repos.</p>
+  </div>
+  <div class="panel" data-tabs>
+    <div class="tabs" role="tablist" aria-label="Lab figures">
+      {tabs.map((t, i) => (
+        <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.label}</button>
+      ))}
+    </div>
+
+    <div class="tabpanel" id="panel-split" role="tabpanel" aria-labelledby="tab-split" data-active>
+      <div class="lab-text">
+        <h3>The split is the result</h3>
+        <p>SEPIQ Track B asks which nanobodies bind HER2. The clusters that came with the data let near-copies sit on both sides of the split.</p>
+        <p class="take">The model’s lead over plain copying grows from 0.046 to 0.289 once the leak is gone.</p>
+        <Link href="/projects/sepiq-2026/">About this project</Link>
+      </div>
+      <div class="lab-fig" data-split="released" id="split-fig">
+        <fieldset class="switch">
+          <legend class="sr">How the data is split</legend>
+          <label><input type="radio" name="split" value="released" checked /><span>Released clusters</span></label>
+          <label><input type="radio" name="split" value="clean" /><span>Leak-free split</span></label>
+        </fieldset>
+        <p class="readout" aria-live="polite">
+          Validation rows with a near-duplicate in training:
+          <strong class="v-released fails"><Mark kind="fails" />{splitFigure.neighbours.released}, leaked</strong>
+          <strong class="v-clean holds"><Mark kind="holds" />{splitFigure.neighbours.clean}, clean</strong>
+        </p>
+        <div class="bars" role="group" aria-label="AUPRC by model">
+          {splitFigure.rows.map((r) => (
+            <div class="bar">
+              <span class="bar-name">{r.name}</span>
+              <span class="bar-val v-released">{r.released.toFixed(4)}</span>
+              <span class="bar-val v-clean">{r.clean.toFixed(4)}</span>
+              <svg class={`s-released-${r.say.released[0] ?? 'plain'} s-clean-${r.say.clean[0] ?? 'plain'}`} width="100%" height="14" aria-hidden="true" style={`--released:${r.released};--clean:${r.clean}`}>
+                <rect class="rail" width="100%" height="14" />
+                {[0, 25, 50, 75, 100].map((x) => <line class="rule" x1={`${x}%`} x2={`${x}%`} y1="-5" y2="19" />)}
+                <rect class="fill" width="100%" height="14" />
+                <line class="floor" x1={pct(splitFigure.floor)} x2={pct(splitFigure.floor)} y1="0" y2="14" />
+              </svg>
+              {(['released', 'clean'] as const).map((k) => (
+                <span class={`bar-say v-${k} ${r.say[k][0] ?? ''}`}>{r.say[k][0] && <Mark kind={r.say[k][0]!} />}{r.say[k][1]}</span>
+              ))}
+            </div>
+          ))}
+        </div>
+        <p class="fig-note mono">AUPRC, 0 to 1. The thin line in each bar is the prevalence floor, 0.3777.</p>
+        <details class="tbl">
+          <summary>Show the table</summary>
+          <table>
+            <caption>AUPRC under each split</caption>
+            <thead><tr><th scope="col">Model</th><th scope="col">Released clusters</th><th scope="col">Leak-free</th></tr></thead>
+            <tbody>{splitFigure.rows.map((r) => <tr><th scope="row">{r.name}</th><td>{r.released.toFixed(4)}</td><td>{r.clean.toFixed(4)}</td></tr>)}
+              <tr><th scope="row">Near-duplicate training neighbours</th><td>{splitFigure.neighbours.released}</td><td>{splitFigure.neighbours.clean}</td></tr></tbody>
+          </table>
+        </details>
+      </div>
+    </div>
+
+    <div class="tabpanel" id="panel-shuffle" role="tabpanel" aria-labelledby="tab-shuffle">
+      <div class="lab-text">
+        <h3>Does the embedding beat its own shuffled labels?</h3>
+        <p>Shuffle the labels and train again, many times. If the real score does not clear the 95th percentile of those runs, it has shown nothing.</p>
+        <p class="take">On 57 enzymes, ESM-2 knows which family a protein belongs to (0.82 accuracy) but not whether it works.</p>
+        <Link href="/projects/rt-plm-benchmark/">About this project</Link>
+      </div>
+      <div class="lab-fig">
+        <p class="readout keys"><span><Mark kind="holds" />score, clears</span><span><Mark kind="fails" />score, fails</span><span><i class="tick"></i>shuffled labels, 95th percentile</span></p>
+        <div class="dots" role="group" aria-label="PR-AUC against shuffled labels">
+          {shuffleFigure.rows.map((r) => {
+            const ok = r.score > r.null95;
+            return (
+              <div class="dot-row">
+                <span class="bar-name">{r.name}</span>
+                <span class="bar-val">{r.score.toFixed(4)} <small>against {r.null95.toFixed(4)}</small></span>
+                <svg width="100%" height="28" aria-hidden="true">
+                  {tenths.map((n) => <line class="rule" x1={at(n)} x2={at(n)} y1="0" y2="28" />)}
+                  <line class="base" x1="0" x2="100%" y1="14" y2="14" />
+                  <line class="chance" x1={at(shuffleFigure.chance)} x2={at(shuffleFigure.chance)} y1="0" y2="28" />
+                  <line class={`span ${ok ? 'holds' : 'fails'}`} x1={at(r.score)} x2={at(r.null95)} y1="14" y2="14" />
+                  <line class="p95" x1={at(r.null95)} x2={at(r.null95)} y1="4" y2="24" />
+                  <svg x={at(r.score)} y="14" overflow="visible" class={`pt ${ok ? 'holds' : 'fails'}`}>{ok ? <circle r="7" /> : <path d="M0-8 8 0 0 8-8 0z" />}</svg>
+                </svg>
+                <span class={`bar-say ${ok ? 'holds' : 'fails'}`}><Mark kind={ok ? 'holds' : 'fails'} />{ok ? 'clears the control' : 'does not clear it'}</span>
+              </div>
+            );
+          })}
+        </div>
+        <p class="fig-note mono">PR-AUC from {lo} to {hi}. Dashed line: chance, {shuffleFigure.chance}.</p>
+        <p class="fig-note">4-mer scores also track protein length, so this is not a discovered motif. No representation clears the benchmark’s composite metric.</p>
+        <details class="tbl">
+          <summary>Show the table</summary>
+          <table>
+            <caption>PR-AUC against shuffled labels. Chance is {shuffleFigure.chance}.</caption>
+            <thead><tr><th scope="col">Representation</th><th scope="col">PR-AUC</th><th scope="col">Shuffled p95</th><th scope="col">Clears it?</th></tr></thead>
+            <tbody>{shuffleFigure.rows.map((r) => <tr><th scope="row">{r.name}</th><td>{r.score.toFixed(4)}</td><td>{r.null95.toFixed(4)}</td><td>{r.score > r.null95 ? 'Yes' : 'No'}</td></tr>)}</tbody>
+          </table>
+        </details>
+      </div>
+    </div>
+
+    <div class="tabpanel" id="panel-batch" role="tabpanel" aria-labelledby="tab-batch">
+      <div class="lab-text">
+        <h3>Batch or biology?</h3>
+        <p>Each dot is a tissue sample. Drag the handle to compare the same 792 samples before and after ComBat-Seq.</p>
+        <p class="take">Correction shrinks the cohort effect. It cannot remove it, because every tumour is TCGA and nearly every normal is GTEx.</p>
+        <Link href="/projects/hnsc-rna-seq/">About this project</Link>
+      </div>
+      <div class="lab-fig">
+        <p class="readout pc"><span>PC1 before: <strong>about 70%</strong></span><span>PC1 after: <strong>about 47%</strong></span></p>
+        <div class="plot"><div class="wipe" id="wipe">
+          <img src={after.src} width={after.width} height={after.height} alt="PCA after correction. Tumours on the left, GTEx normals on the right, TCGA normals between them." loading="lazy" decoding="async" />
+          <img class="top" src={before.src} width={before.width} height={before.height} alt="PCA before correction. GTEx samples on the far left, all TCGA samples on the right." loading="lazy" decoding="async" />
+          <span class="wipe-line" aria-hidden="true"></span>
+          <input type="range" min="0" max="100" value="50" step="1" aria-label="Compare before and after correction" aria-valuetext="50% before, 50% after" />
+        </div></div>
+        <div class="wipe-labels mono" aria-hidden="true"><span>Before</span><span>After</span></div>
+        <p class="fig-note">The two plots have different axis scales, and the sign of PC1 flips between them. The flip has no meaning. Dot colours are from the original plots: salmon is GTEx, teal is TCGA.</p>
+        <details class="tbl">
+          <summary>Show the table</summary>
+          <table>
+            <caption>PC1 and cohort make-up</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Value</th></tr></thead>
+            <tbody>{batchFigure.rows.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody>
+          </table>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>

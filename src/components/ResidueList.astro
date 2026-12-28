@@ -1,0 +1,11 @@
+---
+import { contactResidues } from '../scripts/residues';
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<div class="reslist js-only" id={id} data-keeps-card>
+  <button type="button" class="btn small" data-list-toggle aria-expanded="false" aria-controls={`${id}-items`}>List the {contactResidues.length} residues</button>
+  <ul id={`${id}-items`} data-list hidden aria-label="HER2 residues that trastuzumab touches">
+    {contactResidues.map((r) => <li><button type="button" data-num={r.num}><span class="mono">{r.short}</span>{r.name}</button></li>)}
+  </ul>
+</div>
