@@ -52,13 +52,6 @@ const tests = {
     const wanted = (await p.getAttribute('a[href^="mailto:"]', 'href')).slice(7);
     ok('copy email', (await p.evaluate(() => navigator.clipboard.readText())) === wanted, await p.textContent('#toast'));
     await p.keyboard.press('Control+k');
-    await p.keyboard.type('theme');
-    await p.keyboard.press('Enter');
-    ok('theme from palette', (await p.getAttribute('html', 'data-theme')) === 'black');
-    await p.keyboard.press('Escape');
-    await p.reload();
-    ok('theme is remembered', (await p.getAttribute('html', 'data-theme')) === 'black');
-    await p.keyboard.press('Control+k');
     await p.keyboard.type('zzz');
     ok('empty message', await p.isVisible('.palette-empty'));
     await p.keyboard.press('Escape');
@@ -68,7 +61,6 @@ const tests = {
     await tab.waitForLoadState();
     ok('project from palette opens a new tab', tab.url().endsWith('/projects/hnsc-rna-seq/') && new URL(p.url()).pathname === '/');
     ok('new tab cannot reach back', await tab.evaluate(() => window.opener === null));
-    ok('new tab keeps the theme', (await tab.getAttribute('html', 'data-theme')) === 'black');
     await tab.keyboard.press('Control+k');
     await tab.keyboard.type('home');
     await tab.keyboard.press('Enter');
@@ -82,19 +74,12 @@ const tests = {
   },
   async theme() {
     const p = await open({ colorScheme: 'light' });
-    const look = () => p.evaluate(() => ({ theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.documentElement).backgroundColor, scheme: getComputedStyle(document.documentElement).colorScheme, bar: document.querySelector('meta[name=theme-color]').content, label: document.querySelector('[data-theme-toggle]').getAttribute('aria-label'), word: document.querySelector('[data-theme-toggle]').innerText.trim() }));
-    const is = (a, theme, bg, bar, next) => a.theme === theme && a.bg === bg && a.scheme === 'dark' && a.bar === bar && a.label === `Switch to ${next} theme` && a.word.toLowerCase() === next;
-    let now = await look();
-    ok('green by default, even when the system is light', is(now, 'green', 'rgb(4, 51, 42)', '#04332A', 'black'), JSON.stringify(now));
-    await tabTo(p, '[data-theme-toggle]');
-    await p.keyboard.press('Space');
-    now = await look();
-    ok('theme button', is(now, 'black', 'rgb(5, 6, 7)', '#050607', 'green'), JSON.stringify(now));
-    for (const old of ['light', 'dark']) {
-      await p.evaluate((v) => localStorage.setItem('theme', v), old);
-      await p.reload();
-      ok(`a saved "${old}" falls back to green`, (await look()).theme === 'green');
-    }
+    const black = () => p.evaluate(() => getComputedStyle(document.documentElement).backgroundColor === 'rgb(5, 6, 7)' && getComputedStyle(document.documentElement).colorScheme === 'dark' && document.querySelector('meta[name=theme-color]').content === '#050607');
+    ok('black, even when the system is light', await black());
+    ok('no theme switch', (await p.locator('[data-theme-toggle], [data-action=theme]').count()) === 0);
+    await p.evaluate(() => localStorage.setItem('theme', 'green'));
+    await p.reload();
+    ok('a saved "green" from before is ignored', await black());
   },
   async lab() {
     const p = await open();
@@ -151,8 +136,6 @@ const tests = {
     await d.goto(site.url);
     await d.waitForTimeout(300);
     ok('no WebGL: still', await d.isVisible('#still'));
-    await d.click('[data-theme-toggle]');
-    ok('no WebGL: still follows theme', (await d.getAttribute('#still', 'src')).includes('hero-' + (await d.getAttribute('html', 'data-theme'))));
     await d.click('#hero-list [data-list-toggle]');
     await d.click('#hero-list [data-num="560"]');
     ok('no WebGL: the list still opens cards', /Asp560/.test(await d.textContent('#stage .card')));

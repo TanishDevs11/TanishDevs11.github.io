@@ -15,7 +15,7 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
 const image = new URL('/og.png', site.url).href;
 ---
 <!doctype html>
-<html lang="en" data-theme="green">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,7 +26,7 @@ const image = new URL('/og.png', site.url).href;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={hanken} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={newsreader} as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content={GROUND.green} data-black={GROUND.black} />
+    <meta name="theme-color" content={GROUND} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
@@ -37,22 +37,7 @@ const image = new URL('/og.png', site.url).href;
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="HER2 bound by trastuzumab, with the contact residues in green." />
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline>
-      (() => {
-        const root = document.documentElement;
-        let saved = null;
-        try { saved = localStorage.getItem('theme'); } catch {}
-        // Anything else that was saved before falls back to green.
-        const black = saved === 'black';
-        root.dataset.theme = black ? 'black' : 'green';
-        root.classList.add('js');
-        if (black) {
-          const bar = document.querySelector('meta[name="theme-color"]');
-          bar.content = bar.dataset.black;
-          document.querySelector('link[rel="icon"]').href = '/favicon-black.svg';
-        }
-      })();
-    </script>
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
     <Link class="skip" href="#main">Skip to content</Link>

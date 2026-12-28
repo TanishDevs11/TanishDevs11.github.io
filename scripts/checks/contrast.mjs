@@ -1,4 +1,4 @@
-// Contrast of every text and background pair as the browser really draws them, on every page in both themes,
+// Contrast of every text and background pair as the browser really draws them, on every page,
 // with the dialogs, cards and every tab open. WCAG AA for body text is 4.5:1.
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -8,7 +8,7 @@ import { serve } from './serve.mjs';
 
 const css = await readFile(new URL('../../src/styles/global.css', import.meta.url), 'utf8');
 let bad = 0;
-for (const [theme, block] of [['green', /:root \{[^}]*\}/], ['black', /:root\[data-theme='black'\] \{[^}]*\}/]]) if (!css.match(block)[0].includes(`--ground: ${GROUND[theme]};`)) { bad++; console.log(`FAIL theme.ts and global.css disagree on the ${theme} background`); }
+if (!css.includes(`--ground: ${GROUND};`)) { bad++; console.log('FAIL theme.ts and global.css disagree on the background'); }
 
 const site = await serve();
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -33,11 +33,10 @@ const read = () => {
   for (const i of document.querySelectorAll('input[placeholder]')) if (i.checkVisibility()) one(i, getComputedStyle(i, '::placeholder').color, i.placeholder);
   return out;
 };
-for (const theme of ['green', 'black']) {
+{
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce' });
-  await ctx.addInitScript((t) => localStorage.setItem('theme', t), theme);
   const p = await ctx.newPage();
-  const take = async () => { await p.waitForTimeout(60); for (const o of await p.evaluate(read)) { const k = `${theme} ${o.key}`; if (!pairs.has(k)) pairs.set(k, o); } };
+  const take = async () => { await p.waitForTimeout(60); for (const o of await p.evaluate(read)) { const k = o.key; if (!pairs.has(k)) pairs.set(k, o); } };
   await p.goto(site.url);
   await take();
   await p.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important }' });

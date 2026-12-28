@@ -1,18 +1,11 @@
-import type { GROUND } from '../data/theme';
-
 const stage = document.getElementById('stage');
 const list = document.getElementById('hero-list');
-const theme = () => document.documentElement.dataset.theme as keyof typeof GROUND;
 
 /** No WebGL: a picture of the same pose. The list still opens each card, without turning anything. */
 async function showStill() {
-  const img = document.getElementById('still') as HTMLImageElement | null;
-  if (!stage || !img) return;
-  const sync = () => { img.src = img.dataset[theme()] ?? img.src; };
-  sync();
+  if (!stage) return;
   stage.querySelector('canvas')?.remove();
   stage.classList.add('fallback');
-  addEventListener('themechange', sync);
   if (!list) return;
   const [{ createCard }, { setUpList }, { cardFor, contactResidues }] = await Promise.all([import('./card'), import('./residue-viewer'), import('./residues')]);
   const card = createCard(stage, () => {});
@@ -28,7 +21,6 @@ async function start(stage: HTMLElement) {
   stage.prepend(canvas);
   // Reduced motion starts with everything in place. Dragging still works.
   const scene = createHeroScene(canvas, matchMedia('(prefers-reduced-motion: reduce)').matches);
-  addEventListener('themechange', () => scene.setTheme());
   const viewer = createResidueViewer({
     host: stage, drawing: scene, residues: segments.flatMap((s) => s.residues), solids: solidsOf(segments.map((s) => s.ca), TUBE),
     dotRadius: DOT, start: START, reach: { dot: 18, other: 12 },

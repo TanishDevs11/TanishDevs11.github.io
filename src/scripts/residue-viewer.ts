@@ -265,7 +265,7 @@ export function createResidueViewer({ host, drawing, residues, solids, dotRadius
   document.addEventListener('visibilitychange', update);
   // Resizing empties the canvas, so draw again at once: waiting for the next frame would show a blank one.
   new ResizeObserver(() => { view = size(); dirty = true; step(performance.now(), 0); }).observe(host);
-  addEventListener('themechange', () => { dirty = true; });
+  addEventListener('redraw', () => { dirty = true; }); // used by scripts/checks/interact.mjs
 
   return {
     choose,

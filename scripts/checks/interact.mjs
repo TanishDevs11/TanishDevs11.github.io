@@ -148,7 +148,7 @@ async function directions(host) {
     worst = Math.max(worst, Math.abs(deg - 40), Math.abs(axis[1]) * 40, Math.abs(axis[2]) * 40);
     out0 = Math.max(out0, await p.evaluate((h) => new Promise((done) => {
       // Copy the canvas right after a frame is drawn, then find the drawn pixel farthest from the centre.
-      dispatchEvent(new Event('themechange'));
+      dispatchEvent(new Event('redraw'));
       requestAnimationFrame(() => {
         const el = document.querySelector(h);
         const c = el.querySelector('canvas');

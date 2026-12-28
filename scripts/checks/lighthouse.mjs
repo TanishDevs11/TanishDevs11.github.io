@@ -12,7 +12,7 @@ try {
   console.log(form, path, Object.values(categories).map((c) => `${c.title} ${Math.round(c.score * 100)}`).join(' | '));
   console.log('  ', ['first-contentful-paint', 'largest-contentful-paint', 'total-blocking-time', 'cumulative-layout-shift', 'speed-index'].map((k) => `${k} ${audits[k].displayValue}`).join(', '));
   const loaded = audits['network-requests'].details.items.map((i) => i.url);
-  console.log('   3D scene loaded:', loaded.some((u) => u.includes('hero-scene')), '| still loaded:', loaded.some((u) => /hero-(dark|light)\.webp/.test(u)));
+  console.log('   3D scene loaded:', loaded.some((u) => u.includes('hero-scene')), '| still loaded:', loaded.some((u) => /hero\.webp/.test(u)));
   for (const c of Object.values(categories)) for (const a of c.auditRefs) { const x = audits[a.id]; if (a.weight && x.score !== null && x.score < 0.9) console.log(`   ${c.id}: ${x.title} ${x.displayValue ?? ''}`); }
   await mkdir('.cache/lighthouse', { recursive: true });
   await writeFile(`.cache/lighthouse/${form}${path.replaceAll('/', '_')}.json`, r.report);

@@ -8,7 +8,7 @@ const groups = [
   { name: 'Go to', items: home ? [{ label: 'Top of page', href: '#top' }, ...sections.map((s) => ({ label: s.label, href: `#${s.id}` }))] : [{ label: 'Home', href: '/' }] },
   { name: 'Projects', items: projects.map((p) => ({ label: `${p.name}: ${p.title}`, href: `/projects/${p.slug}/`, tab: true })) },
   { name: 'Links', items: [...(resume ? [{ label: 'Résumé (PDF)', href: resume }] : []), ...profileLinks, { label: 'ResearchDen: Research Intern', href: links.researchden }].map((l) => ({ ...l, tab: true })) },
-  { name: 'Actions', items: [{ label: 'Copy email address', action: 'copy' }, { label: 'Switch theme', action: 'theme' }] },
+  { name: 'Actions', items: [{ label: 'Copy email address', action: 'copy' }] },
 ] as { name: string; items: { label: string; href?: string; tab?: boolean; action?: string }[] }[];
 let n = 0;
 ---
@@ -26,6 +26,6 @@ let n = 0;
         ))}
       </div>
     ))}
-    <p class="palette-empty" hidden>Nothing matches. Try a project name or “theme”.</p>
+    <p class="palette-empty" hidden>Nothing matches. Try a project or section name.</p>
   </div>
 </dialog>

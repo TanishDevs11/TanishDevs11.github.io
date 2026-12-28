@@ -47,7 +47,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, docked: boolean) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 10, 1200);
-  const fog = new Fog(0, 1, 2);
+  const fog = new Fog(tokens().ground, 1, 2);
   scene.fog = fog;
   const hemi = new HemisphereLight('white', 'silver', SOFT * Math.PI);
   const sun = new DirectionalLight('white', KEY * Math.PI);
@@ -119,9 +119,6 @@ export function createHeroScene(canvas: HTMLCanvasElement, docked: boolean) {
 
   let clock = docked ? DOCK_MS + LIGHT_MS : 0;
 
-  /** Only the background differs between the themes. */
-  function setTheme() { fog.color = new Color(tokens().ground); }
-
   function resize(w: number, h: number, pad = 0): View {
     const view = fitView(w, h, RADIUS, pad);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -155,10 +152,9 @@ export function createHeroScene(canvas: HTMLCanvasElement, docked: boolean) {
     return clock < DOCK_MS + LIGHT_MS;
   }
 
-  setTheme();
   return {
-    draw, resize, setTheme,
+    draw, resize,
     ready: () => clock > DOCK_MS * 0.9,
     finish() { clock = DOCK_MS + LIGHT_MS; },
-  } satisfies Drawing & { setTheme(): void };
+  } satisfies Drawing;
 }

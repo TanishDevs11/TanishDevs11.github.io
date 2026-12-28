@@ -1,4 +1,4 @@
-// Screenshots of the main page and one project page: three widths, two themes. Also checks layout.
+// Screenshots of the main page and one project page: five widths. Also checks layout.
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
@@ -9,10 +9,9 @@ const site = await serve();
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 let bad = 0;
 const jobs = [];
-for (const theme of ['green', 'black']) for (const width of [360, 768, 1366, 1920, 2560]) for (const [name, path] of [['home', '/'], ['project', '/projects/hnsc-rna-seq/']]) jobs.push({ theme, width, name, path });
-const run = async ({ theme, width, name, path }) => {
+for (const width of [360, 768, 1366, 1920, 2560]) for (const [name, path] of [['home', '/'], ['project', '/projects/hnsc-rna-seq/']]) jobs.push({ width, name, path });
+const run = async ({ width, name, path }) => {
   const ctx = await browser.newContext({ viewport: { width, height: { 360: 740, 768: 1024, 1366: 768, 1920: 1080, 2560: 1440 }[width] }, colorScheme: 'light', isMobile: width < 700, hasTouch: width < 700 });
-  await ctx.addInitScript((t) => localStorage.setItem('theme', t), theme);
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -29,17 +28,17 @@ const run = async ({ theme, width, name, path }) => {
     const wide = [...document.querySelectorAll('body *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().right > innerWidth + 1 && !el.closest('.tabs, svg, .sr')).map((el) => `${el.tagName}.${el.className}`).slice(0, 5);
     return { scroll: document.documentElement.scrollWidth - innerWidth, small, wide, gl: !!document.querySelector('.stage canvas.on') };
   });
-  await page.screenshot({ path: `${out}/${name}-${width}-${theme}-top.png` });
+  await page.screenshot({ path: `${out}/${name}-${width}-top.png` });
   // Load lazy images before the full-page shot
   await page.evaluate(async () => {
     for (const i of document.images) { i.loading = 'eager'; if (i.checkVisibility()) await i.decode().catch(() => {}); }
   });
   await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } scrollTo(0, 0); });
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `${out}/${name}-${width}-${theme}.png`, fullPage: true });
+  await page.screenshot({ path: `${out}/${name}-${width}.png`, fullPage: true });
   const problem = info.scroll > 0 || errors.length || info.wide.length || (width < 700 && info.small.length);
   if (problem) bad++;
-  console.log(problem ? 'CHECK' : 'ok   ', name, width, theme, JSON.stringify({ ...info, errors }));
+  console.log(problem ? 'CHECK' : 'ok   ', name, width, JSON.stringify({ ...info, errors }));
   await ctx.close();
 };
 const lanes = Array.from({ length: 4 }, async () => { while (jobs.length) await run(jobs.shift()); });

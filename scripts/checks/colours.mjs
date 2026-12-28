@@ -12,15 +12,14 @@ const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0'
 const site = await serve();
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 let bad = 0;
-for (const theme of ['green', 'black']) {
+{
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });
-  await ctx.addInitScript((t) => localStorage.setItem('theme', t), theme);
   const p = await ctx.newPage();
   await p.goto(site.url);
   await p.waitForSelector('#stage canvas.on');
   await p.waitForTimeout(1000);
   const box = await p.locator('#stage .grab').boundingBox();
-  const shot = await p.screenshot({ clip: box, path: `.cache/shots/protein-${theme}.png` });
+  const shot = await p.screenshot({ clip: box, path: `.cache/shots/protein.png` });
   const { data, info } = await sharp(shot).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const ground = token('ground');
   const px = [];
@@ -37,17 +36,17 @@ for (const theme of ['green', 'black']) {
     const q = hsv(mean);
     const ok = all.length > 1500 && q.s > 0.25 && off < 45;
     if (!ok) bad++;
-    console.log(ok ? 'pass' : 'FAIL', theme, name, `lit pixels average ${hex(mean)}, token ${want.map((n) => hex(token(n))).join(' to ')}, off by ${off.toFixed(0)}, saturation ${(q.s * 100).toFixed(0)}%, ${all.length} px`);
+    console.log(ok ? 'pass' : 'FAIL', name, `lit pixels average ${hex(mean)}, token ${want.map((n) => hex(token(n))).join(' to ')}, off by ${off.toFixed(0)}, saturation ${(q.s * 100).toFixed(0)}%, ${all.length} px`);
   }
   const grey = px.filter((q) => q.s < 0.2).length / px.length;
   if (grey > 0.02) bad++;
-  console.log(grey > 0.02 ? 'FAIL' : 'pass', theme, `grey pixels ${(grey * 100).toFixed(1)}%`);
+  console.log(grey > 0.02 ? 'FAIL' : 'pass', `grey pixels ${(grey * 100).toFixed(1)}%`);
   // The hint sits straight under the protein, inside its foot, clear of the drawing
   const h = await p.locator('#stage .hint').boundingBox();
   const centred = Math.abs(h.x + h.width / 2 - (box.x + box.width / 2)) < 1 && Math.abs(h.y + h.height - (box.y + box.height)) < 2;
   if (!centred) bad++;
-  console.log(centred ? 'pass' : 'FAIL', theme, 'hint is centred under the protein');
-  if (theme === 'green') {
+  console.log(centred ? 'pass' : 'FAIL', 'hint is centred under the protein');
+  {
     const cdp = await ctx.newCDPSession(p);
     for (const type of ['deuteranopia', 'protanopia']) {
       await cdp.send('Emulation.setEmulatedVisionDeficiency', { type });

@@ -30,7 +30,7 @@ export function initVolcano(host: HTMLElement, search: HTMLFormElement, legend: 
   const tip = createTip(host);
   mark.el.classList.add('mark-label');
 
-  let colors = tokens();
+  const colors = tokens();
   let g: CanvasRenderingContext2D;
   let [w, h] = [1, 1];
   let hover: Gene | null = null;
@@ -179,7 +179,6 @@ export function initVolcano(host: HTMLElement, search: HTMLFormElement, legend: 
   input.addEventListener('input', () => { card.close(); look(); });
   search.addEventListener('submit', (e) => { e.preventDefault(); look(); if (found) pin(found, input); });
 
-  addEventListener('themechange', () => { colors = tokens(); draw(); });
   document.fonts.ready.then(() => draw());
   new ResizeObserver(layout).observe(host);
   layout();

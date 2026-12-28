@@ -20,7 +20,7 @@ Every push to `main` builds the site and publishes it to GitHub Pages.
 ## Where to edit
 
 - **Projects:** `src/data/projects.ts`. Each metric needs a `source`.
-- **Colours:** the variables at the top of `src/styles/global.css`. If you change a page background (`--ground`), change it in `src/data/theme.ts` too.
+- **Colours:** the variables at the top of `src/styles/global.css`. If you change the page background (`--ground`), change it in `src/data/theme.ts` too.
 - **Experience, tech stack and links:** `src/data/site.ts`
 - **Collaborators:** `src/data/people.ts`, plus `collaborators` on a project in `projects.ts`
 - **Lab figures:** `src/data/lab.ts`

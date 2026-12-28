@@ -29,10 +29,9 @@ export function initDomain(host: HTMLElement, list: HTMLElement | null) {
   host.classList.add('live');
   let g: CanvasRenderingContext2D;
   let view: View;
-  let colors = tokens();
+  const colors = tokens();
   const end = residues.at(-1)!.num;
   const mixed = (t: number) => mix(...colors.chain, t);
-  addEventListener('themechange', () => { colors = tokens(); });
 
   const drawing: Drawing = {
     ready: () => true,

@@ -1,12 +1,10 @@
 import { site } from '../data/site';
-import { GROUND } from '../data/theme';
 import { initHero } from './hero';
 
-const root = document.documentElement;
 const $ = <T extends Element>(sel: string, from: ParentNode = document) => from.querySelector<T>(sel);
 const $$ = <T extends Element>(sel: string, from: ParentNode = document) => [...from.querySelectorAll<T>(sel)];
 
-/* ---------- toast, theme, email ---------- */
+/* ---------- toast, email ---------- */
 const toast = $<HTMLElement>('#toast')!;
 let toastTimer = 0;
 function say(text: string) {
@@ -17,22 +15,6 @@ function say(text: string) {
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => toast.classList.remove('on'), 2400);
 }
-
-const themeButton = $<HTMLButtonElement>('[data-theme-toggle]');
-type Theme = keyof typeof GROUND;
-const other = (): Theme => (root.dataset.theme === 'black' ? 'green' : 'black');
-const nameToggle = () => themeButton?.setAttribute('aria-label', `Switch to ${other()} theme`);
-function toggleTheme() {
-  const theme = other();
-  root.dataset.theme = theme;
-  try { localStorage.setItem('theme', theme); } catch { /* private mode: lasts for this page */ }
-  $('meta[name="theme-color"]')?.setAttribute('content', GROUND[theme]);
-  $('link[rel="icon"]')?.setAttribute('href', theme === 'black' ? '/favicon-black.svg' : '/favicon.svg');
-  nameToggle();
-  dispatchEvent(new Event('themechange'));
-}
-nameToggle();
-themeButton?.addEventListener('click', toggleTheme);
 
 const EMAIL = site.email;
 async function copyEmail() {
@@ -109,7 +91,6 @@ function openPalette() {
 function run(option: HTMLElement | undefined) {
   if (!option) return;
   const { href, tab, action } = option.dataset;
-  if (action === 'theme') { toggleTheme(); return; } // stays open so it can be flipped back
   palette.close();
   if (action === 'copy') { void copyEmail(); return; }
   if (!href) return;

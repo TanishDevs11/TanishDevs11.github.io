@@ -8,8 +8,8 @@
 
 :root {
   color-scheme: dark;
-  --ground: #04332A; --panel: #063E33; --line: #1F7A66; --text: #FFFFFF; --muted: #B9E5D6;
-  /* The same in both themes. Each has one job, and green and coral are only ever results. */
+  --ground: #050607; --panel: #11161A; --line: #34434C; --text: #FFFFFF; --muted: #B8C7D0;
+  /* Each has one job, and green and coral are only ever results. */
   --action: #FFDD33; --ink: #0B0F0D; /* ink is the text on yellow */
   --proteins: #33DDFF; --disease: #FF7AC0; --other: #BFA0FF;
   --holds: #3DFF8A; --fails: #FF8066;
@@ -24,9 +24,6 @@
   --measure: 32em; /* about 65 characters */
   --section: clamp(5rem, 11vw, 9rem);
   --quick: 180ms cubic-bezier(.2, .7, .3, 1);
-}
-:root[data-theme='black'] {
-  --ground: #050607; --panel: #11161A; --line: #34434C; --text: #FFFFFF; --muted: #B8C7D0;
 }
 
 [data-area='Proteins'] { --cat: var(--proteins); }
@@ -63,14 +60,12 @@ p.mono { max-width: 39em; }
 .skip { position: fixed; z-index: 60; top: .75rem; left: .75rem; padding: .75rem 1rem; background: var(--action); color: var(--ink); transform: translateY(-200%); }
 .skip:focus { transform: none; }
 .icon { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.icon-theme { width: 1.125rem; height: 1.125rem; }
-.icon-theme { background: linear-gradient(90deg, transparent 50%, currentColor 50%) center / 75% 75% no-repeat; clip-path: circle(43%); }
 .mark { display: inline-block; flex: none; }
 .mark.holds { fill: var(--holds); }
 .mark.fails { fill: none; stroke: var(--fails); stroke-width: 2; }
 .holds { color: var(--holds); }
 .fails { color: var(--fails); }
-html:not(.js) :is(.js-only, .tabs, .filters, .switch, [data-open-palette], [data-theme-toggle]) { display: none; }
+html:not(.js) :is(.js-only, .tabs, .filters, .switch, [data-open-palette]) { display: none; }
 html.js .nojs-only { display: none; }
 
 main > section { margin-top: var(--section); }
@@ -100,7 +95,6 @@ main > .hero { margin-top: 0; }
 .nav-tools { grid-column: 3; justify-self: end; }
 .key .wide { font-family: var(--mono); font-size: .8125rem; }
 .key .narrow { display: none; }
-:root[data-theme='black'] .to-black, :root:not([data-theme='black']) .to-green { display: none; }
 @media (width < 56.25em) {
   .js .nav-links, .js .nav .github { display: none; }
   .key .wide { display: none; }
@@ -545,9 +539,8 @@ dialog::backdrop { background: color-mix(in srgb, var(--ground) 62%, transparent
   .project-page { padding-top: 5.5rem; }
   .contact .btn { width: 100%; }
 }
-/* Very large text on a phone: the theme button keeps its icon and its hidden name. */
+/* Very large text on a phone. */
 @media (width < 20em) {
-  .nav-btn [class^='to-'] { display: none !important; }
   .hero .open, .meta, .detail p { overflow-wrap: anywhere; }
   .nav { padding-inline: .25rem; }
   .nav a, .nav button { padding-inline: .375rem; }
