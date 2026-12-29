@@ -7,9 +7,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node scripts/build-gallery.mjs && astro dev",
     "check": "astro check",
-    "build": "node scripts/build-people.mjs && astro check && astro build",
+    "build": "node scripts/build-people.mjs && node scripts/build-gallery.mjs && astro check && astro build",
     "preview": "astro preview",
     "structure": "node scripts/build-structure.mjs",
     "figures": "node scripts/build-figures.mjs",

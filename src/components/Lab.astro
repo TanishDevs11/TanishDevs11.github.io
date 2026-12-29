@@ -56,6 +56,7 @@ const after = figures['hnsc-pca-after'];
                 <rect class="rail" width="100%" height="14" />
                 {[0, 25, 50, 75, 100].map((x) => <line class="rule" x1={`${x}%`} x2={`${x}%`} y1="-5" y2="19" />)}
                 <rect class="fill" width="100%" height="14" />
+                <line class="floor-edge" x1={pct(splitFigure.floor)} x2={pct(splitFigure.floor)} y1="0" y2="14" />
                 <line class="floor" x1={pct(splitFigure.floor)} x2={pct(splitFigure.floor)} y1="0" y2="14" />
               </svg>
               {(['released', 'clean'] as const).map((k) => (

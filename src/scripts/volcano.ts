@@ -94,7 +94,7 @@ export function initVolcano(host: HTMLElement, search: HTMLFormElement, legend: 
       if (n.group !== which) continue;
       dot(n, (which ? 3.2 : 1.7) * k * (lit && lit === which ? 1.4 : 1));
       g.fillStyle = g.strokeStyle = [colors.data, colors.holds, colors.fails][which]!;
-      g.globalAlpha = lit && lit !== which ? 0.14 : which ? 1 : 0.75;
+      g.globalAlpha = lit && lit !== which ? 0.14 : which ? 1 : 0.6;
       if (which === 2) { g.lineWidth = 1.6; g.stroke(); } else g.fill();
     }
     g.globalAlpha = 1;

@@ -44,6 +44,10 @@ const read = () => {
   for (const id of ['shuffle', 'batch', 'split']) { await p.click(`#tab-${id}`); await take(); }
   await p.check('input[value=clean]', { force: true });
   for (const sel of ['.btn.solid', '.row:nth-child(4) h3 a', '.nav-links a', '#hero-list button', '.area:nth-child(1) .src', '.area:nth-child(2) .src', '.filters button:nth-child(2)', '.row .btn.plain', '.next']) if (await p.locator(sel).count()) { await p.hover(sel); await take(); }
+  await p.click('#events-all');
+  await p.click('.shot');
+  await take();
+  await p.keyboard.press('Escape');
   await p.click('#domain-list [data-list-toggle]');
   await take();
   await p.click('#domain-list [data-num="560"]');

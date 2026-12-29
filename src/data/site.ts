@@ -30,6 +30,7 @@ export const sections = [
   { id: 'method', label: 'How I work' },
   { id: 'stack', label: 'Tech stack' },
   { id: 'experience', label: 'Experience and education' },
+  { id: 'gallery', label: 'Gallery' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -95,7 +96,7 @@ export const timeline: { heading: string; entries: Entry[] }[] = [
     heading: 'Events',
     entries: [
       { date: '25 Apr 2026', title: 'AI x Bio Research Meetup', place: 'IISc Bangalore', text: 'Selected participant' },
-      { date: '2026', title: 'BEMLS-2026', place: 'National conference, Puducherry' },
+      { date: '6 Mar 2026', title: 'BEMLS-2026', place: 'National conference, Puducherry' },
     ],
   },
   {

@@ -5,7 +5,7 @@ export interface Metric {
   label: string;
   /** Repo path the number comes from, or "brief" when Tanish supplied it directly. */
   source: string;
-  /** Green or coral. Always shown with its own words, never by colour alone. */
+  /** Green or orange. Always shown with its own words, never by colour alone. */
   verdict?: { kind: Verdict; text: string };
 }
 

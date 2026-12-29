@@ -163,6 +163,73 @@ const tests = {
       ok('swipe on résumé scrolls page', Math.abs(await swipe(box.x + box.width / 2, Math.min(700, box.y + box.height / 2))) > 100);
     }
   },
+  async gallery() {
+    const src = (page) => page.evaluate(() => { const i = document.querySelector('#viewer-img'); return i.decode().then(() => i.naturalWidth && i.getAttribute('src').match(/([\w-]+)\.webp/)[1]); });
+    const back = (page) => page.evaluate(() => !document.querySelector('#viewer').open && document.activeElement === document.querySelector('.event:first-child .shot'));
+    const p = await open();
+    ok('gallery: six events first', (await p.locator('.event:visible').count()) === 6);
+    ok('gallery: reach the first photo by Tab', await tabTo(p, '.event:first-child .shot', 150));
+    await p.keyboard.press('Enter');
+    const seen = [await src(p)];
+    for (let i = 0; i < 2; i++) { await p.keyboard.press('ArrowRight'); seen.push(await src(p)); }
+    ok('gallery: arrow keys go through the three photos', seen.join() === [1, 2, 3].map((n) => `2026-12-12-ai-build-commons-${n}`).join(), await p.textContent('#viewer-count'));
+    await p.keyboard.press('ArrowRight');
+    ok('gallery: then back to the first', (await src(p)).endsWith('-1'));
+    await p.keyboard.press('ArrowLeft');
+    ok('gallery: and backwards', (await src(p)).endsWith('-3'));
+    for (let i = 0; i < 6; i++) await p.keyboard.press('Tab');
+    ok('gallery: Tab stays in the dialog', await p.evaluate(() => !!document.activeElement.closest('#viewer')));
+    await p.keyboard.press('Escape');
+    ok('gallery: Esc closes, focus returns to the photo', await back(p));
+    await p.click('.event:first-child .shot');
+    await p.click('[data-step="1"]');
+    ok('gallery: next button', (await src(p)).endsWith('-2'));
+    await p.mouse.click(4, 400);
+    ok('gallery: a click outside closes, focus returns', await back(p));
+    await p.focus('#events-all');
+    await p.keyboard.press('Enter');
+    ok('gallery: Show all, focus on the next event', (await p.locator('.event:visible').count()) === 11 && await p.evaluate(() => document.activeElement.matches('.event:nth-child(7) .shot')));
+    // Every card opens its own event, and every photo loads.
+    const wrong = await p.evaluate(async () => {
+      const bad = [];
+      for (const card of document.querySelectorAll('.event')) {
+        const small = card.querySelector('img');
+        small.loading = 'eager';
+        await small.decode().catch(() => bad.push(small.src));
+        card.querySelector('.shot').click();
+        const photos = JSON.parse(card.querySelector('.shot').dataset.photos);
+        const [stem] = photos[0].src.split(/-\d\.webp/);
+        if (document.querySelector('#viewer-title').textContent !== card.querySelector('h3').textContent) bad.push('title');
+        if (document.querySelector('#viewer-link a').href !== card.querySelector('.post').href) bad.push('link');
+        if (document.querySelector('#viewer-move').checkVisibility() !== photos.length > 1) bad.push('buttons');
+        for (const q of photos) { const i = new Image(); i.src = q.src; await i.decode().catch(() => bad.push(q.src)); if (i.naturalWidth !== q.width || i.naturalHeight !== q.height || !q.src.startsWith(stem)) bad.push(q.src); }
+        document.querySelector('#viewer').close();
+      }
+      return bad;
+    });
+    ok('gallery: all photos load, under their own event', wrong.length === 0, wrong.join());
+    const n = await open({ javaScriptEnabled: false });
+    ok('gallery: no JS shows every event and its post link', (await n.locator('.event:visible').count()) === 11 && (await n.locator('.event .post:visible').count()) === 11 && !(await n.isVisible('#events-all')));
+
+    const t = await open({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
+    await t.locator('.event:first-child .shot').scrollIntoViewIfNeeded();
+    await t.tap('.event:first-child .shot');
+    const cdp = await t.context().newCDPSession(t);
+    const swipe = async (dx) => {
+      const b = await t.locator('#viewer-stage').boundingBox();
+      const [x, y] = [b.x + b.width / 2 - dx / 2, b.y + b.height / 2];
+      const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+      await send('touchStart', [{ x, y }]);
+      for (let i = 1; i <= 8; i++) { await send('touchMove', [{ x: x + (dx * i) / 8, y }]); await t.waitForTimeout(16); }
+      await send('touchEnd', []);
+      await t.waitForTimeout(80);
+    };
+    const swiped = [await src(t)];
+    for (const dx of [-160, -160, 160]) { await swipe(dx); swiped.push(await src(t)); }
+    ok('gallery, touch: swipe left and right', swiped.map((s) => s.at(-1)).join('') === '1232', swiped.map((s) => s.at(-1)).join(' '));
+    await t.tap('#viewer [data-close]');
+    ok('gallery, touch: closes, focus returns', await back(t));
+  },
   async resume() {
     const p = await open();
     if (!(await p.locator('#sheet').count())) { console.log('skip résumé: no public/resume.pdf'); return; }

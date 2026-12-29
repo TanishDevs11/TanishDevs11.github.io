@@ -1,0 +1,65 @@
+---
+import { join } from 'node:path';
+import sharp from 'sharp';
+import { alsoAttended, gallery, postLink } from '../data/gallery';
+import Icon from './Icon.astro';
+import Link from './Link.astro';
+
+const FIRST = 6; // the rest wait behind "Show all"
+const size = async (file: string) => {
+  const { width, height } = await sharp(join(process.cwd(), 'public', 'gallery', file)).metadata();
+  return { width, height };
+};
+// A missing photo stops the build here.
+const events = await Promise.all(gallery.map(async (e) => ({
+  ...e,
+  card: await size(`small/${e.photos[0]!.file}`),
+  photos: await Promise.all(e.photos.map(async (p) => ({ ...p, src: `/gallery/${p.file}`, ...(await size(p.file)) }))),
+})));
+---
+<section class="wrap" id="gallery" aria-labelledby="gallery-h">
+  <h2 id="gallery-h">Gallery</h2>
+  <ul class="events" id="events">
+    {events.map((e, i) => (
+      <li class="event" data-more={i >= FIRST ? '' : undefined}>
+        <button type="button" class="shot" aria-haspopup="dialog" data-photos={JSON.stringify(e.photos.map(({ src, alt, width, height }) => ({ src, alt, width, height })))}>
+          <span class="sr">Open photo: </span>
+          <img class:list={{ whole: e.photos[0]!.whole }} src={`/gallery/small/${e.photos[0]!.file}`} width={e.card.width} height={e.card.height} alt={e.photos[0]!.alt} style={e.photos[0]!.focus && `object-position:${e.photos[0]!.focus}`} loading="lazy" decoding="async" />
+          {e.photos.length > 1 && <span class="shot-count mono"><span class="sr">, </span>{e.photos.length} photos</span>}
+        </button>
+        <p class="mono muted" data-date>{e.date}</p>
+        <h3>{e.title}</h3>
+        <p class="place">{e.place}</p>
+        <p class="muted">{e.text}</p>
+        <Link class="post nojs-only" href={postLink(e.post)}>View post on LinkedIn</Link>
+      </li>
+    ))}
+  </ul>
+  {events.length > FIRST && <button type="button" class="btn js-only" id="events-all" aria-controls="events">Show all {events.length} events</button>}
+
+  <div class="also">
+    <h3>Also attended</h3>
+    <ul>
+      {alsoAttended.map((e) => <li><span class="mono muted">{e.date}</span><span><strong>{e.title}.</strong> {e.text}</span><Link href={postLink(e.post)} aria-label={`${e.title}: view post on LinkedIn`}>LinkedIn</Link></li>)}
+    </ul>
+  </div>
+
+  <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-head">
+      <div>
+        <p class="viewer-title" id="viewer-title"></p>
+        <p class="mono muted" id="viewer-meta"></p>
+      </div>
+      <button type="button" class="text-btn" data-close>Close</button>
+    </div>
+    <div class="viewer-stage" id="viewer-stage"><img id="viewer-img" alt="" draggable="false" /></div>
+    <div class="viewer-foot">
+      <span id="viewer-link"></span>
+      <div class="viewer-move" id="viewer-move">
+        <button type="button" class="text-btn back-btn" data-step="-1" aria-label="Previous photo"><Icon name="arrow" /></button>
+        <p class="mono" id="viewer-count" aria-live="polite"></p>
+        <button type="button" class="text-btn" data-step="1" aria-label="Next photo"><Icon name="arrow" /></button>
+      </div>
+    </div>
+  </dialog>
+</section>

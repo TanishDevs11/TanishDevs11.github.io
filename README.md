@@ -23,10 +23,12 @@ Every push to `main` builds the site and publishes it to GitHub Pages.
 - **Colours:** the variables at the top of `src/styles/global.css`. If you change the page background (`--ground`), change it in `src/data/theme.ts` too.
 - **Experience, tech stack and links:** `src/data/site.ts`
 - **Collaborators:** `src/data/people.ts`, plus `collaborators` on a project in `projects.ts`
+- **Gallery:** to add an event, put its photos (`.webp`) in `public/gallery/`,
+  then add a row to `src/data/gallery.ts`, newest first. The build makes the small versions.
 - **Lab figures:** `src/data/lab.ts`
 - **Résumé:** add `public/resume.pdf` and its section and button appear on the next build. This repo is public, so leave your phone number out of it.
 
-Green means a result held up. Coral means it leaked or failed its control. Neither is used for anything else.
+Green means a result held up. Orange means it leaked or failed its control. Neither is used for anything else.
 
 ## Generated files
 

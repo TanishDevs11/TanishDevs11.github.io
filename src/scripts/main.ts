@@ -83,6 +83,7 @@ function filterPalette() {
 }
 function openPalette() {
   if (palette.open) return palette.close();
+  viewer?.close();
   input.value = '';
   filterPalette();
   palette.showModal();
@@ -177,6 +178,68 @@ function filterProjects(area: string) {
 }
 filterButtons.forEach((b) => b.addEventListener('click', () => filterProjects(b.dataset.filter!)));
 $$<HTMLElement>('[data-filter-link]').forEach((a) => a.addEventListener('click', () => filterProjects(a.dataset.filterLink!)));
+
+/* ---------- gallery ---------- */
+interface Shot { src: string; alt: string; width: number; height: number }
+const viewer = $<HTMLDialogElement>('#viewer');
+if (viewer) {
+  const image = $<HTMLImageElement>('#viewer-img')!;
+  const stage = $<HTMLElement>('#viewer-stage')!;
+  let photos: Shot[] = [];
+  let at = 0;
+  let opener: HTMLElement | null = null;
+
+  function show(i: number) {
+    at = (i + photos.length) % photos.length;
+    const p = photos[at]!;
+    image.removeAttribute('src'); // so the last photo never sits under the wrong description
+    Object.assign(image, { width: p.width, height: p.height, alt: p.alt, src: p.src });
+    $('#viewer-count')!.textContent = photos.length > 1 ? `${at + 1} of ${photos.length}` : '';
+  }
+  const step = (by: number) => { if (photos.length > 1) show(at + by); };
+
+  $$<HTMLButtonElement>('.shot').forEach((button) => button.addEventListener('click', () => {
+    const card = button.closest('.event')!;
+    opener = button;
+    photos = JSON.parse(button.dataset.photos!) as Shot[];
+    $('#viewer-title')!.textContent = $('h3', card)!.textContent;
+    $('#viewer-meta')!.textContent = `${$('[data-date]', card)!.textContent}, ${$('.place', card)!.textContent}`;
+    const link = $('.post', card)!.cloneNode(true) as HTMLElement;
+    link.classList.remove('nojs-only');
+    $('#viewer-link')!.replaceChildren(link);
+    $<HTMLElement>('#viewer-move')!.hidden = photos.length < 2;
+    // Tall enough for the tallest photo of the event, so the buttons stay put.
+    stage.style.aspectRatio = String(Math.min(...photos.map((p) => p.width / p.height)));
+    show(0);
+    viewer.showModal();
+  }));
+  setUpDialog(viewer);
+  viewer.addEventListener('close', () => opener?.focus());
+  $$<HTMLButtonElement>('[data-step]', viewer).forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.step))));
+  viewer.addEventListener('keydown', (e) => {
+    const by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (by && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); step(by); }
+  });
+  let from: { x: number; y: number } | null = null;
+  stage.addEventListener('pointerdown', (e) => { from = e.isPrimary && e.pointerType !== 'mouse' && (visualViewport?.scale ?? 1) < 1.01 ? { x: e.clientX, y: e.clientY } : null; });
+  // Claim a sideways swipe. Otherwise Chrome treats it as a flick and ignores a tap that follows quickly.
+  stage.addEventListener('touchmove', (e) => {
+    const p = e.touches[0]!;
+    if (from && e.cancelable && e.touches.length === 1 && Math.abs(p.clientX - from.x) > Math.abs(p.clientY - from.y)) e.preventDefault();
+  }, { passive: false });
+  stage.addEventListener('pointercancel', () => { from = null; });
+  stage.addEventListener('pointerup', (e) => {
+    if (!from) return;
+    const [dx, dy] = [e.clientX - from.x, e.clientY - from.y];
+    from = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  });
+}
+$('#events-all')?.addEventListener('click', (e) => {
+  $('#events')!.classList.add('all');
+  $<HTMLElement>('.event[data-more] .shot')?.focus();
+  (e.currentTarget as HTMLElement).hidden = true;
+});
 
 /* ---------- résumé sheet ---------- */
 const sheet = $<HTMLElement>('#sheet');
